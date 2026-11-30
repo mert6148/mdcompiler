@@ -7,7 +7,8 @@ if [[ $# -ne 1 ]]; then
 fi
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TARGET_DIR="$(cd "$(dirname "$1")" 2>/dev/null && pwd)/$(basename "$1")"
+TARGET_PARENT="$(mkdir -p "$(dirname "$1")" && cd "$(dirname "$1")" && pwd)"
+TARGET_DIR="$TARGET_PARENT/$(basename "$1")"
 mkdir -p "$TARGET_DIR"
 
 cp -R \

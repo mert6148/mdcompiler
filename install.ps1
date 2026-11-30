@@ -31,7 +31,18 @@ if (-not $cmake) {
 $ninja = Get-Command ninja -ErrorAction SilentlyContinue
 $generator = if ($ninja) { "Ninja" } else { "NMake Makefiles" }
 
-& cmake -S $PSScriptRoot -B (Join-Path $PSScriptRoot "build") "-G$generator" "-DCMAKE_BUILD_TYPE=Release"
+$clang = Get-Command clang++ -ErrorAction SilentlyContinue
+$configureArguments = @(
+    "-S", $PSScriptRoot,
+    "-B", (Join-Path $PSScriptRoot "build"),
+    "-G", $generator,
+    "-DCMAKE_BUILD_TYPE=Release"
+)
+if ($clang) {
+    $configureArguments += "-DCMAKE_CXX_COMPILER=$($clang.Source)"
+}
+
+& cmake @configureArguments
 & cmake --build (Join-Path $PSScriptRoot "build") --parallel
 & cmake --install (Join-Path $PSScriptRoot "build") --prefix $Prefix
 

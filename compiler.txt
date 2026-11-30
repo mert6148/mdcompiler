@@ -1,0 +1,48 @@
+# mdcompiler dosyalarini GitHub deposuna aktarma (PowerShell)
+# Bu komutlari mdcompiler klasorunde PowerShell'e yapistirip calistirin.
+# GitHub kimlik dogrulamasi icin once `gh auth login` veya Git Credential Manager kullanin.
+
+Set-Location "C:\Users\mertd\OneDrive\Masaüstü\mdcompiler"
+$source = (Get-Location).Path
+$publish = Join-Path $env:TEMP ("mdcompiler-publish-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
+$repository = "https://github.com/mert6148/mdcompiler.git"
+
+# Hedef depoyu yeni ve gecici bir klasore klonla.
+git clone $repository $publish
+if ($LASTEXITCODE -ne 0) { throw "GitHub deposu klonlanamadi." }
+
+# Proje dosyalarini kopyala; gizli .env, sanal ortamlar, derlemeler ve Typst
+# agaci aktarilmaz. Robocopy 0-7 kodlarini basarili kabul eder.
+$excludeDirs = @(
+    (Join-Path $source "venv"),
+    (Join-Path $source "node_modules"),
+    (Join-Path $source "build"),
+    (Join-Path $source "build-install-check"),
+    (Join-Path $source "dist"),
+    (Join-Path $source "out"),
+    (Join-Path $source "typst"),
+    (Join-Path $source "src\typst")
+)
+robocopy $source $publish /E /XD $excludeDirs /XF ".env"
+if ($LASTEXITCODE -ge 8) { throw "Dosyalar kopyalanirken hata olustu." }
+
+# Degisiklikleaz login
+python -m pip install azure-identity azure-storage-blob
+$env:AZURE_STORAGE_ACCOUNT_URL = "https://<hesap>.blob.core.windows.net"
+$env:AZURE_STORAGE_CONTAINER_NAME = "<container>"
+python .\azure_blob.pyri incelemeden commit etmeyin.
+git -C $publish add -A
+if ($LASTEXITCODE -ne 0) { throw "Git dosyalari stage edemedi." }
+git -C $publish status --short
+git -C $publish diff --cached --check
+if ($LASTEXITCODE -ne 0) { throw "Commit oncesi bosluk kontrolu basarisiz." }
+git -C $publish diff --cached --name-only
+
+# Listeyi kontrol ettikten sonra commit edip GitHub'a gonderin.
+git -C $publish commit -m "Update mdcompiler project files"
+if ($LASTEXITCODE -ne 0) { throw "Commit olusturulamadi." }
+git -C $publish push origin HEAD
+if ($LASTEXITCODE -ne 0) { throw "GitHub'a push basarisiz." }
+
+Write-Host "Aktarim tamamlandi: $repository"
+Write-Host "Klonlanan calisma klasoru: $publish"

@@ -1,0 +1,17 @@
+{
+    "require": {
+        "carbonorm/carbonphp": "^6.3",
+        "wikimedia/composer-merge-plugin": "^2.1",
+        "pusher/pusher-php-server": "^7.3",
+        "magento-hackathon/magento-composer-installer": "3.2.*"
+    },
+    "config": {
+        "allow-plugins": {
+            "wikimedia/composer-merge-plugin": true,
+            "ergebnis/composer-normalize": true
+        }
+    },
+    "require-dev": {
+        "ergebnis/composer-normalize": "^2.59"
+    }
+}

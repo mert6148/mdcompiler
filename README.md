@@ -12,7 +12,49 @@ ve C++'tir.
 
 ## Derleme
 
+CMake hem C11 hem C++17 derleyicisini etkinleştirir; `mdcompiler` CLI ile C ve
+C++ örneklerini birlikte derler.
+
 ```sh
+
+## R compiler protokolü
+
+CLI makine okunabilir `MDCOMPILER/1` kayıtları üretebilir:
+
+```sh
+mdcompiler build main.cpp --protocol
+mdcompiler run main.cpp --protocol --compiler clang++
+```
+
+R paketi aynı protokolü ayrıştırır ve komut çalıştırır:
+
+```r
+devtools::load_all("r/mdutils")
+
+result <- mdcompiler_run(
+  source = "examples/hello.cpp",
+  action = "run",
+  compiler = "clang++",
+  mdcompiler = "dist/bin/mdcompiler.exe"
+)
+
+stopifnot(result$status == "ok")
+print(result$events)
+
+events <- mdcompiler_protocol_parse(c(
+  "MDCOMPILER/1 status=ok phase=compile language=cpp exit_code=0"
+))
+print(events)
+```
+
+Protokol alanları `anahtar=deger` biçimindedir. Durumlar `status=ok` veya
+`status=error`, işlem aşamaları `compile`, `compiled` ve `run` olabilir.sh
+
+## C/C++ istemci
+
+`mdcompiler-client` C istemcisi, compiler sürecini başlatır ve protokol
+çıktısını/çıkış kodunu çağırana aktarır. Derleme, kullanım ve protokol
+ayrıntıları için [C istemci dokümantasyonuna](docs/client.md) bakın.sh
 cmake -S . -B build
 cmake --build build
 ```
@@ -24,14 +66,42 @@ cmake -S . -B build
 cmake --build build --config Release
 ```
 
+Testleri çalıştırmak için:
+
+```sh
+ctest --test-dir build --output-on-failure
+```
+
+Windows'ta compiler'ı derleyip başlatmak için:
+
+```bat
+run.bat --help
+run.bat build examples\hello.cpp
+run.bat run examples\hello.c
+```
+
+`run.bat`, CMake ile derlemeyi günceller ve kendisine verilen argümanları
+`mdcompiler.exe` programına aktarır. Argüman verilmezse yardım ekranını açar.
+
 ## Kullanim
 
 ```sh
+# Dokumantasyon yardimini goster
+mdcompiler docs
+mdcompiler docs commands
+mdcompiler docs options
+mdcompiler docs client
+mdcompiler docs protocol
+
 # C++ dosyasi derle
 mdcompiler build main.cpp
 
 # C dosyasi derle
 mdcompiler build main.c
+
+# Ornek C programini derle ve argumanla calistir
+mdcompiler run program.c -- Ada
+mdcompiler run program.c -- --help
 
 # Derle ve calistir
 mdcompiler run main.cpp -- Merhaba 42
@@ -77,7 +147,7 @@ Belirli bir kurulum klasoru:
 .\install.ps1 -Prefix C:\Tools\mdcompiler
 ```
 
-Bagnamsiz paketi yeniden kurmadan derlemek icin:
+Bagimliliklari yeniden kurmadan derlemek icin:
 
 ```powershell
 .\install.ps1 -SkipDependencies
