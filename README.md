@@ -1,7 +1,7 @@
 # mdcompiler
 
-C ve C++ kaynak kodlarini derleyen, calistiran, hafif komut satiri
-derleyici yoneticisidir. Bu surumde desteklenen programlama dili yalnizca C
+C ve C++ kaynak kodlarını derleyen, çalıştıran, hafif komut satırı
+derleyici yöneticisidir. Bu surumde desteklenen programlama dili yalnizca C
 ve C++'tir.
 
 ## Gereksinimler
